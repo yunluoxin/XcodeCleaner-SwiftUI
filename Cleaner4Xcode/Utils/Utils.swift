@@ -37,7 +37,7 @@ func humanize(_ fileSize: UInt64) -> String{
   // KB
   var floatSize = Float(fileSize / 1024)
   if floatSize < 1023 {
-    return String(format: "%dK", floatSize)
+    return String(format: "%.0fK", floatSize)
   }
   // MB
   floatSize = floatSize / 1024

@@ -10,7 +10,7 @@ import SwiftUI
 
 /// 主窗口：左侧 `SidebarView` 选择分类，右侧根据选中状态展示欢迎页或分类详情。
 struct MainWindowView: View {
-  @ObservedObject var data = AppData()
+  @StateObject private var data = AppData()
 
   func onAppear(){
   }
@@ -20,12 +20,14 @@ struct MainWindowView: View {
   var body: some View {
     NavigationSplitView {
       SidebarView(data: data)
+        .disabled(data.isTrashing)
         .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 260)
 
     } detail: {
       if let selected = data.selectedGroup {
         // 详情面板沿用原有的 500 最小宽度（与欢迎页的 550 不同）
         CategoryDetailView(analysis: selected)
+          .id(selected.group)
 
       } else {
         WelcomeView()

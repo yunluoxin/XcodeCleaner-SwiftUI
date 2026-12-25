@@ -23,12 +23,21 @@ class AppDelegate: NSObject, NSApplicationDelegate {
   var window: NSWindow!
 
   func applicationDidFinishLaunching(_ aNotification: Notification) {
-    // Create the SwiftUI view that provides the window contents.
+    // The original storyboard only contains the application menu.
+    let edit = NSMenu(title: String(localized: "Edit"))
+    edit.addItem(withTitle: String(localized: "Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+    edit.addItem(withTitle: String(localized: "Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+    edit.addItem(withTitle: String(localized: "Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+    edit.addItem(withTitle: String(localized: "Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+    let menuItem = NSMenuItem()
+    menuItem.submenu = edit
+    NSApp.mainMenu?.addItem(menuItem)
+
     let contentView = ContentView()
 
     // Create the window and set the content view.
     window = NSWindow(
-      contentRect: NSRect(x: 0, y: 0, width: 480, height: 300),
+      contentRect: NSRect(x: 0, y: 0, width: 880, height: 560),
       styleMask: [
         .titled,
         .closable,

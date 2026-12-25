@@ -30,7 +30,7 @@ struct AnalysisView: View {
           if analysis.progress > 0 && analysis.progress < 1 {
             ProgressBar(progress: CGFloat(analysis.progress), height: 2)
               .frame(width: 80, height: 2, alignment: .leading)
-              .animation(.easeIn)
+              .animation(.easeIn, value: analysis.progress)
           } else {
             Text("").frame(height: 2)
           }

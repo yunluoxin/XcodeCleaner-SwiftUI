@@ -32,12 +32,9 @@ struct CategoryDetailView: View {
           .fill(.secondary.opacity(0.1))
       })
       .padding(.horizontal)
-      .padding(.bottom,  12)
-
-      Divider()
+      .padding(.bottom, 8)
 
       ResultsTableView(analysis: analysis)
-        .background(Color(NSColor.underPageBackgroundColor))
     }
     .frame(minWidth: minWidth, maxWidth: .infinity)
     // 分类名显示在窗口标题栏，而非内容区，避免和下方的 summary 说明挤在一起。

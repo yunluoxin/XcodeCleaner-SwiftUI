@@ -17,6 +17,7 @@ let trashIcon = Image(systemName: "trash.circle.fill")
 /// 列表中的单条资源行：展示名称、体积、修改日期，并提供「在访达中显示」与「移入废纸篓」两个操作。
 struct ItemRow: View {
   var item: AssetItem
+  @Binding var isSelected: Bool
   var onReveal: () -> Void
   var onTrash: () -> Void
 
@@ -28,30 +29,39 @@ struct ItemRow: View {
 
   var body: some View {
     HStack {
-      Text(item.displayName)
-        .font(.subheadline)
-        .lineLimit(1)
+      Toggle(isOn: $isSelected) {
+        HStack {
+          Text(item.displayName)
+            .font(.subheadline)
+            .lineLimit(1)
 
-      Spacer()
+          Spacer()
 
-      Text(humanize(item.totalSize))
-        .font(.subheadline)
-        .padding(.horizontal)
+          Text(humanize(item.totalSize))
+            .font(.subheadline)
+            .padding(.horizontal)
 
-      Text(dateFormatter.string(from: item.modifyDate))
-        .foregroundColor(.secondary)
-        .font(Font.subheadline.monospacedDigit())
-        .lineLimit(1)
+          Text(dateFormatter.string(from: item.modifyDate))
+            .foregroundColor(.secondary)
+            .font(Font.subheadline.monospacedDigit())
+            .lineLimit(1)
+        }
+        .padding(.vertical, 7)
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+      }
+      .toggleStyle(.checkbox)
 
       Button(action: onReveal) {
         revealIcon
       }
+      .help("Show in Finder")
 
       Button(action: onTrash) {
         trashIcon
       }
+      .help("Move to Trash")
     }
-    .padding(.vertical, 5)
-    .padding(.horizontal, 5)
+    .padding(.trailing, 5)
   }
 }

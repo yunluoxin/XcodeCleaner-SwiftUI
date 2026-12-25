@@ -27,6 +27,7 @@ class AppData: ObservableObject {
   @Published var selectedGroup: Analysis?
   @Published var selectedDeveloperPath: String?
   
+  @Published var isTrashing = false
   @Published var isAnalyzed: Bool = false
   @Published var isAnalyzing: Bool = false
 
@@ -104,6 +105,7 @@ class AppData: ObservableObject {
   }
 
   private func analyze() {
+    guard !isAnalyzing, !isTrashing else { return }
     isAnalyzed = false
     isAnalyzing = true
 
@@ -112,14 +114,18 @@ class AppData: ObservableObject {
     if let path = self.selectedDeveloperPath {
       for (analysis, subPath) in groups {
         
+        analysis.items = []
+        analysis.groupedItems = []
+        analysis.totalSize = 0
+        analysis.itemsCount = 0
+        analysis.analyzedCount = 0
+        analysis.query = ""
         let fullPath = path.joinPath(subPath)
         var isDirectory = ObjCBool(true)
         
         guard fm.fileExists(atPath: fullPath, isDirectory: &isDirectory) && isDirectory.boolValue else {
           continue
         }
-        
-        analysis.items = []
         
         do {
           try analyzeGroup(analysis: analysis, developerPath: fullPath)
@@ -128,8 +134,12 @@ class AppData: ObservableObject {
         }
       }
     }
+    if totalCount == 0 {
+      isAnalyzing = false
+      isAnalyzed = true
+    }
   }
-  
+
   func analyzeGroup(analysis: Analysis, developerPath path: String, depth: Int = 0) throws {
     let fm = FileHelper.standard
     var subDirectories = [String]()
@@ -141,11 +151,12 @@ class AppData: ObservableObject {
         (try? fm.listDirectory(parentPath, onlyDirectory: true)) ?? []
       }
       
-    //} else if analysis.group == .archives {
-    //  subDirectories = subDirectories.flatMap { parentPath in
-    //    (try? fm.listDirectory(parentPath, onlyDirectory: true)) ?? []
-    //  }
-      
+    } else if analysis.group == .archives {
+      subDirectories = subDirectories.flatMap { directory -> [String] in
+        if directory.hasSuffix(".xcarchive") { return [directory] }
+        return ((try? fm.listDirectory(directory, onlyDirectory: true)) ?? [])
+          .filter { $0.hasSuffix(".xcarchive") }
+      }
     } else if analysis.group == .deviceSupport {
       subDirectories = [
         path.joinPath("iOS DeviceSupport"),
@@ -160,14 +171,11 @@ class AppData: ObservableObject {
       }
     }
     
-    analysis.totalSize = 0
     analysis.itemsCount = subDirectories.count
-    analysis.analyzedCount = 0
-    analysis.items = []
-    analysis.groupedItems = []
-    
+    let directories = subDirectories
+    let category = analysis.group
     DispatchQueue.global(qos: .userInitiated).async {
-      for subDirectory in subDirectories{
+      for subDirectory in directories {
         guard let totalSize = try? fm.getDirectorySize(subDirectory) else {
           DispatchQueue.main.async {
             analysis.analyzedCount += 1
@@ -178,49 +186,26 @@ class AppData: ObservableObject {
         
         var display = String(subDirectory.split(separator: "/").last!)
         
-        if analysis.group == .simulators || analysis.group == .previews {
-          if let plist = NSDictionary(contentsOf: URL(fileURLWithPath: subDirectory.joinPath("device.plist"))){
-            let name: String = plist["name"] as! String
-            var version = String((plist["runtime"] as! String).split(separator: ".").last!)
+        if category == .simulators || category == .previews {
+          if let plist = NSDictionary(contentsOf: URL(fileURLWithPath: subDirectory.joinPath("device.plist"))),
+             let name = plist["name"] as? String, let runtime = plist["runtime"] as? String,
+             let suffix = runtime.split(separator: ".").last {
+            var version = String(suffix)
             version = version.replacingOccurrences(of: "OS-", with: "OS ").replacingOccurrences(of: "-", with: ".")
             display = "\(name) (\(version))"
           }
         }
         
+        let grouped = [.deviceSupport, .coreSimulatorCaches, .archives].contains(category)
+        let item = AssetItem(
+          path: subDirectory,
+          displayName: display,
+          totalSize: totalSize,
+          modifyDate: (try? fm.getDirectoryUpdateDate(subDirectory)) ?? Date(timeIntervalSince1970: 0),
+          groupLabel: grouped ? URL(fileURLWithPath: subDirectory).deletingLastPathComponent().lastPathComponent : nil
+        )
         DispatchQueue.main.async {
           self.objectWillChange.send()
-          var groupLabel: String? = nil
-          
-          var names = subDirectory.split(separator: "/")
-          names.removeLast()
-          let parentDirName = String(names.last!)
-          
-          switch analysis.group {
-          case .deviceSupport:
-            groupLabel = parentDirName
-
-          case .coreSimulatorCaches:
-            groupLabel = parentDirName
-            
-          //case .archives:
-          //  if let plist = NSDictionary(contentsOf: URL(fileURLWithPath: subDirectory.joinPath("Info.plist"))){
-          //    let name: String = plist["Name"] as! String
-          //    groupLabel = name
-          //    display = plist["ArchiveVersion"] as? String ?? "unknown"
-          //  }
-            
-          default:
-            groupLabel = nil
-          }
-          
-          let item = AssetItem(
-            path: subDirectory,
-            displayName: display,
-            totalSize: totalSize,
-            modifyDate: (try? fm.getDirectoryUpdateDate(subDirectory)) ?? Date(timeIntervalSince1970: 0),
-            groupLabel: groupLabel
-          )
-          
           analysis.items.append(item)
           analysis.groupItem(item)
           

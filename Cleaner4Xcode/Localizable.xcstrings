@@ -1,6 +1,24 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Search this category" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "搜索当前分类"}}}},
+    "Search (\u2318F)" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "搜索 (⌘F)"}}}},
+    "Clear search" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "清除搜索"}}}},
+    "No matching items" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "没有匹配的项目"}}}},
+    "Scan from Welcome to see items." : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "请先在欢迎页扫描"}}}},
+    "No items in this category." : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "此分类没有项目"}}}},
+    "Move to Trash" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "移到废纸篓"}}}},
+    "Show in Finder" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "在访达中显示"}}}},
+    "Edit" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "编辑"}}}},
+    "Cut" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "剪切"}}}},
+    "Copy" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "复制"}}}},
+    "Paste" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "粘贴"}}}},
+    "Select All" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "全选"}}}},
+    "Select results" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "全选结果"}}}},
+    "Deselect all" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "取消全选"}}}},
+    "Selected" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "已选"}}}},
+    "Moving to Trash\u2026" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "正在移到废纸篓…"}}}},
+    "Some items could not be moved to Trash" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "部分项目未能移到废纸篓"}}}},
     "" : {
       "shouldTranslate" : false
     },
